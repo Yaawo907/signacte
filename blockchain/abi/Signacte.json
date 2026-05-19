@@ -1,0 +1,75 @@
+[
+  {
+    "inputs": [],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {"indexed": true,  "internalType": "string",  "name": "actReference",    "type": "string"},
+      {"indexed": false, "internalType": "string",  "name": "actHash",         "type": "string"},
+      {"indexed": true,  "internalType": "address", "name": "huissierAddress", "type": "address"},
+      {"indexed": true,  "internalType": "address", "name": "partieAddress",   "type": "address"},
+      {"indexed": false, "internalType": "uint256", "name": "timestamp",       "type": "uint256"}
+    ],
+    "name": "ActAnchored",
+    "type": "event"
+  },
+  {
+    "inputs": [
+      {"internalType": "string",  "name": "reference", "type": "string"},
+      {"internalType": "string",  "name": "actHash",   "type": "string"},
+      {"internalType": "address", "name": "huissier",  "type": "address"},
+      {"internalType": "address", "name": "partie",    "type": "address"}
+    ],
+    "name": "anchorAct",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [{"internalType": "string", "name": "reference", "type": "string"}],
+    "name": "getAct",
+    "outputs": [
+      {"internalType": "string",  "name": "actHash",          "type": "string"},
+      {"internalType": "address", "name": "huissierAddress",  "type": "address"},
+      {"internalType": "address", "name": "partieAddress",    "type": "address"},
+      {"internalType": "uint256", "name": "timestamp",        "type": "uint256"},
+      {"internalType": "bool",    "name": "exists",           "type": "bool"}
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {"internalType": "string", "name": "reference",    "type": "string"},
+      {"internalType": "string", "name": "hashToVerify", "type": "string"}
+    ],
+    "name": "verifyActIntegrity",
+    "outputs": [{"internalType": "bool", "name": "", "type": "bool"}],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "getTotalActs",
+    "outputs": [{"internalType": "uint256", "name": "", "type": "uint256"}],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [{"internalType": "uint256", "name": "index", "type": "uint256"}],
+    "name": "getActReferenceByIndex",
+    "outputs": [{"internalType": "string", "name": "", "type": "string"}],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "owner",
+    "outputs": [{"internalType": "address", "name": "", "type": "address"}],
+    "stateMutability": "view",
+    "type": "function"
+  }
+]

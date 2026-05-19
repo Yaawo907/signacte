@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.env
+.env
+dist/
+build/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+.cache/
+*.log
+
+# Keys & secrets
+*.pem
+*.key
+private_key.json
+keystore/
+
+# DB
+*.sqlite3
+
+# Docker
+.docker/
+
+# IDE
+.vscode/
+.idea/
+*.swp
