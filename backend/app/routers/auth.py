@@ -1,16 +1,20 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+import logging
+import uuid
+from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models.user import User
 from ..schemas.user import UserCreate, UserLogin, TokenResponse, RefreshRequest, UserOut
 from ..core.security import hash_password, verify_password, create_access_token, create_refresh_token, decode_token
-import uuid
+from ..services.email import notify_registration
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Authentification"])
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-def register(payload: UserCreate, db: Session = Depends(get_db)):
+def register(payload: UserCreate, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     if db.query(User).filter(User.email == payload.email).first():
         raise HTTPException(status_code=409, detail="Email déjà utilisé")
     user = User(
@@ -23,6 +27,7 @@ def register(payload: UserCreate, db: Session = Depends(get_db)):
     db.add(user)
     db.commit()
     db.refresh(user)
+    background_tasks.add_task(notify_registration, user.email, user.full_name)
     token_data = {"sub": str(user.id), "role": user.role.value}
     return TokenResponse(
         access_token=create_access_token(token_data),

@@ -6,7 +6,7 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from .config import settings
 from .database import Base, engine
-from .routers import auth, acts, documents
+from .routers import auth, acts, documents, users
 
 # Création des tables si elles n'existent pas (dev)
 Base.metadata.create_all(bind=engine)
@@ -47,6 +47,7 @@ async def security_headers(request: Request, call_next):
 app.include_router(auth.router)
 app.include_router(acts.router)
 app.include_router(documents.router)
+app.include_router(users.router)
 
 
 @app.get("/health")

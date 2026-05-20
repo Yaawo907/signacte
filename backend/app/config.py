@@ -32,6 +32,13 @@ class Settings(BaseSettings):
     STORAGE_PATH: str = "./storage"
     MAX_FILE_SIZE_MB: int = 50
 
+    # Email SMTP (optionnel — logs console si non configuré)
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    EMAIL_FROM: str = "noreply@signacte.fr"
+
     # CORS
     ALLOWED_ORIGINS: str = "http://localhost:5173"
 

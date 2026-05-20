@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, BackgroundTasks
 from sqlalchemy.orm import Session, joinedload
 from ..database import get_db
 from ..models.act import Act, ActStatus
@@ -8,6 +8,7 @@ from ..models.user import User, UserRole
 from ..schemas.act import ActCreate, ActOut, ActDetail
 from ..core.dependencies import get_current_user, get_current_huissier
 from ..services.signification import signify_act, add_audit_entry
+from ..services.email import notify_signification
 from typing import List
 
 router = APIRouter(prefix="/acts", tags=["Actes"])
@@ -87,6 +88,7 @@ def get_act(
 def signify(
     act_id: uuid.UUID,
     request: Request,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_huissier),
 ):
@@ -103,7 +105,15 @@ def signify(
     }
     act = signify_act(db, act, current_user, request_meta)
     db.refresh(act)
-    # Rechargement avec relations
+    partie = db.query(User).filter(User.id == act.partie_id).first()
+    if partie:
+        tx = act.blockchain_anchor.tx_hash if act.blockchain_anchor else None
+        background_tasks.add_task(
+            notify_signification,
+            partie.email, partie.full_name,
+            act.reference, act.subject,
+            current_user.full_name, tx,
+        )
     return db.query(Act).options(
         joinedload(Act.huissier),
         joinedload(Act.partie),

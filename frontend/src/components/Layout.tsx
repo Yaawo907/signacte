@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Shield, LogOut, FileText, LayoutDashboard, Plus } from "lucide-react";
+import { Shield, LogOut, LayoutDashboard, Plus, Settings } from "lucide-react";
 import { useAuthStore } from "../store/authStore";
 
 const roleLabel: Record<string, string> = {
@@ -38,6 +38,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <Link to="/acts/new" className="flex items-center gap-1.5 text-sm hover:text-gold-400 transition-colors">
                   <Plus className="w-4 h-4" />
                   Nouvel acte
+                </Link>
+              )}
+              {user?.role === "admin" && (
+                <Link to="/admin" className="flex items-center gap-1.5 text-sm hover:text-gold-400 transition-colors">
+                  <Settings className="w-4 h-4" />
+                  Administration
                 </Link>
               )}
             </nav>
