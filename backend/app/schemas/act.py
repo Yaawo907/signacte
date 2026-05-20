@@ -74,7 +74,7 @@ class AuditLogOut(BaseModel):
     ip_address: Optional[str]
     entry_hash: str
     previous_hash: Optional[str]
-    metadata: Optional[dict]
+    event_data: Optional[dict]
     created_at: datetime
 
     class Config:

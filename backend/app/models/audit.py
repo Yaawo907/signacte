@@ -17,7 +17,7 @@ class AuditLog(Base):
     ip_address = Column(String(45), nullable=True)
     user_agent = Column(String(500), nullable=True)
     # Données contextuelles (avant/après état, etc.)
-    metadata = Column(JSON, nullable=True)
+    event_data = Column(JSON, nullable=True)
     # Hash de l'entrée précédente pour chaînage d'intégrité
     previous_hash = Column(String(64), nullable=True)
     # Hash de cette entrée (SHA-256 de tout le contenu)

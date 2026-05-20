@@ -54,7 +54,7 @@ export interface AuditLog {
   ip_address: string | null;
   entry_hash: string;
   previous_hash: string | null;
-  metadata: Record<string, unknown> | null;
+  event_data: Record<string, unknown> | null;
   created_at: string;
 }
 

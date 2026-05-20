@@ -1,21 +1,27 @@
 """
 Fixtures partagées pour les tests Signacte.
-Utilise une base SQLite en mémoire pour l'isolation.
+Utilise SQLite en mémoire — aucune connexion PostgreSQL requise.
 """
+import os
+
+# Doit être défini AVANT tout import de l'application
+os.environ.setdefault("DATABASE_URL", "sqlite:///./test_signacte.db")
+os.environ.setdefault("SECRET_KEY", "test-secret-key-signacte")
+os.environ.setdefault("ENCRYPTION_KEY", "a" * 64)  # 32 bytes hex pour les tests
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.main import app
 from app.database import Base, get_db
 from app.models.user import User, UserRole
 from app.core.security import hash_password
 
 TEST_DB_URL = "sqlite:///./test_signacte.db"
 
-engine = create_engine(TEST_DB_URL, connect_args={"check_same_thread": False})
-TestingSession = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+engine_test = create_engine(TEST_DB_URL, connect_args={"check_same_thread": False})
+TestingSession = sessionmaker(autocommit=False, autoflush=False, bind=engine_test)
 
 
 def override_get_db():
@@ -27,10 +33,12 @@ def override_get_db():
 
 
 @pytest.fixture(scope="session", autouse=True)
-def create_tables():
-    Base.metadata.create_all(bind=engine)
+def setup_db():
+    Base.metadata.create_all(bind=engine_test)
     yield
-    Base.metadata.drop_all(bind=engine)
+    Base.metadata.drop_all(bind=engine_test)
+    if os.path.exists("test_signacte.db"):
+        os.remove("test_signacte.db")
 
 
 @pytest.fixture()
@@ -44,6 +52,7 @@ def db():
 
 @pytest.fixture()
 def client(db):
+    from app.main import app
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as c:
         yield c
@@ -52,6 +61,10 @@ def client(db):
 
 @pytest.fixture()
 def huissier_user(db):
+    # Nettoyage préalable pour idempotence
+    existing = db.query(User).filter(User.email == "huissier@test.fr").first()
+    if existing:
+        return existing
     user = User(
         email="huissier@test.fr",
         hashed_password=hash_password("password123"),
@@ -62,13 +75,14 @@ def huissier_user(db):
     db.add(user)
     db.commit()
     db.refresh(user)
-    yield user
-    db.delete(user)
-    db.commit()
+    return user
 
 
 @pytest.fixture()
 def partie_user(db):
+    existing = db.query(User).filter(User.email == "partie@test.fr").first()
+    if existing:
+        return existing
     user = User(
         email="partie@test.fr",
         hashed_password=hash_password("password123"),
@@ -78,9 +92,7 @@ def partie_user(db):
     db.add(user)
     db.commit()
     db.refresh(user)
-    yield user
-    db.delete(user)
-    db.commit()
+    return user
 
 
 @pytest.fixture()

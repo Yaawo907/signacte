@@ -149,7 +149,7 @@ def get_audit(
             "entry_hash": log.entry_hash,
             "previous_hash": log.previous_hash,
             "ip_address": log.ip_address,
-            "metadata": log.metadata,
+            "event_data": log.event_data,
             "created_at": log.created_at.isoformat(),
         }
         for log in logs

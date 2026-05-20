@@ -49,7 +49,7 @@ def add_audit_entry(
         action=action,
         ip_address=ip_address,
         user_agent=user_agent,
-        metadata=metadata,
+        event_data=metadata,
         previous_hash=previous_hash,
         entry_hash=entry_hash,
     )

@@ -1,6 +1,6 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
@@ -8,8 +8,13 @@ from .config import settings
 from .database import Base, engine
 from .routers import auth, acts, documents, users
 
-# Création des tables si elles n'existent pas (dev)
-Base.metadata.create_all(bind=engine)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Création des tables au démarrage (dev / SQLite tests)
+    Base.metadata.create_all(bind=engine)
+    yield
+
 
 limiter = Limiter(key_func=get_remote_address)
 
@@ -19,6 +24,7 @@ app = FastAPI(
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
 app.state.limiter = limiter
